@@ -1,75 +1,37 @@
+# Nessus CSV 轉 Excel 修補追蹤表
 
+從 Nessus 匯出的 CSV 建立一份 Excel 活頁簿，讓維運人員逐筆記錄修補狀態，並按主機查看不同風險等級的筆數。適合處理單次匯出。若要比較多日快照，請看 [Nessus 弱點管理儀表板](https://github.com/and910805/Nessus-Vulnerability-Dashboard)。
 
-# NessusToReportExcel：自動化弱點報告生成工具
+## 先確認輸入
 
-## 📖 簡介
+將一份去識別化的 UTF-8 CSV 放進 `data/`，並確認 `output/` 目錄存在。若有多份 CSV，程式只讀取**檔案修改時間最新**的一份。
 
-**NessusToReport** 是一款面向資安工程師的自動化工具，用於將 **Nessus 弱點掃描結果（CSV 檔）轉換為 Excel 報告**。
-它能協助快速整理、分析掃描結果，輸出可追蹤的修補清單，提升日常弱點管理與稽核效率。
+必要欄位為 `Host`、`CVE`、`Name`、`Risk` 和 `Solution`。試跑時可以將以下虛構內容另存成 `data/demo.csv`。
 
----
+```csv
+Host,CVE,Name,Risk,Solution
+demo.example,CVE-2099-0001,Example finding,High,Install the example update
+demo.example,,Example note,Low,Review configuration
+```
 
-## ✨ 功能特色
+## 產生報表
 
-* **自動化報告生成**
-  將 Nessus 匯出的 CSV 報告轉換為更直觀的 Excel 格式。
+在已安裝 Python 的環境執行下列指令。相依套件清單的檔名是 [requirement.py](requirement.py)，內容採用 pip 的套件清單格式。
 
-* **雙視角輸出**
+```sh
+git clone https://github.com/and910805/NessusToReportExcel.git
+cd NessusToReportExcel
+python -m pip install -r requirement.py
+python main.py
+```
 
-  * **依漏洞排序**：以 CVE / Plugin 為單位，列出受影響主機及修補建議。
-  * **依主機排序**：以 IP / Hostname 為單位，整理該設備的所有弱點。
+## 檢查結果
 
-* **中文化支援**
-  自動將 Nessus 報告的技術細節翻譯成中文，便於內部報告、稽核使用。
+打開 `output/Nessus_Patch_追蹤表_YYYY-MM-DD.xlsx`。
 
-* **修補追蹤友善**
-  Excel 報表內建「修補狀態、日期、備註」等欄位，方便 IT / 資安團隊追蹤處理進度。
+- **修補追蹤表**保留有 CVE 的資料列，另加修補狀態、日期與備註。欄位標題會轉成中文，原有說明保留原文。
+- **統計分頁**按主機與風險等級統計筆數。以上述範例為輸入時，應只剩一筆 High，第二筆因為缺少 CVE 而略過。
 
----
+同一天再次執行會寫入相同檔名。若已人工填寫追蹤資訊，請先另存副本。請勿提交真實掃描資料或內部報表。
 
-## ⚙ 安裝方法
-
-建議環境：**Windows + Python 3.8+**
-
-1. 下載專案：
-
-   ```bash
-   git clone https://github.com/your-repo/NessusToReportExcel.git
-   cd NessusToReportExcel
-   ```
-
-2. 安裝依賴：
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
----
-
-## ▶ 使用方法
-
-1. 將 Nessus 匯出的 **CSV 報告** 放到 `./data` 資料夾。
-2. 執行程式：
-
-   ```bash
-   python main.py
-   ```
-3. 自動生成的 Excel 報告將輸出至 `./output` 目錄。
-
----
-
-## ⚠ 注意事項
-
-* 僅支援 Nessus 匯出的 **CSV 格式**。
-* 執行前可依需求修改 `config.py` 內的參數。
-* 若出現 `ModuleNotFoundError`，請確認已安裝必要套件（如 `openpyxl`、`pandas`）。
-
----
-
-## 🙏 致謝
-
-感謝 **Nessus** 提供強大的弱點掃描能力，也感謝每位使用此工具的安全工程師，
-讓漏洞修補更高效。祝各位稽核順利，漏洞修補 0 遺漏 
-
----
-
+[查看轉換邏輯](main.py)
